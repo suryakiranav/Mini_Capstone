@@ -1,0 +1,79 @@
+import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import ticketApi  from '../api/ticketApi'
+import PageHeader from '../components/ui/PageHeader'
+import TicketTable from '../components/ui/TicketTable'
+import Spinner    from '../components/ui/Spinner'
+import { Btn }    from '../components/ui/FormField'
+
+const FILTERS = ['all', 'open', 'assigned', 'resolved']
+
+function FilterTab({ label, count, active, onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        display: 'flex', alignItems: 'center', gap: 7, padding: '6px 14px',
+        background: active ? 'var(--amber-glow)' : 'var(--bg-card)',
+        border: active ? '1px solid var(--amber-dim)' : '1px solid var(--border)',
+        borderRadius: 'var(--radius-sm)',
+        color: active ? 'var(--amber)' : 'var(--text-secondary)',
+        fontFamily: 'var(--font-mono)', fontSize: '0.74rem',
+        cursor: 'pointer', letterSpacing: '0.05em', textTransform: 'uppercase',
+        transition: 'all 0.15s',
+      }}
+    >
+      {label}
+      <span style={{
+        background: active ? 'var(--amber)' : 'var(--border)',
+        color: active ? '#000' : 'var(--text-muted)',
+        borderRadius: 10, padding: '1px 6px', fontSize: '0.63rem', fontWeight: 700,
+      }}>{count}</span>
+    </button>
+  )
+}
+
+export default function MyTickets() {
+  const [tickets, setTickets] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [filter, setFilter]   = useState('all')
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    ticketApi.getMine()
+      .then(setTickets)
+      .catch(console.error)
+      .finally(() => setLoading(false))
+  }, [])
+
+  const filtered = filter === 'all' ? tickets : tickets.filter((t) => t.status === filter)
+
+  return (
+    <div className="fade-in">
+      <PageHeader
+        title="My Tickets"
+        subtitle={`${tickets.length} total tickets`}
+        actions={<Btn onClick={() => navigate('/report')}>⊕ New Ticket</Btn>}
+      />
+
+      <div className="fade-in-delay-1" style={{ display: 'flex', gap: 6, marginBottom: 20 }}>
+        {FILTERS.map((f) => (
+          <FilterTab
+            key={f}
+            label={f}
+            count={f === 'all' ? tickets.length : tickets.filter((t) => t.status === f).length}
+            active={filter === f}
+            onClick={() => setFilter(f)}
+          />
+        ))}
+      </div>
+
+      <div className="fade-in-delay-2">
+        {loading
+          ? <div style={{ display: 'flex', justifyContent: 'center', padding: 48 }}><Spinner size={28} /></div>
+          : <TicketTable tickets={filtered} />
+        }
+      </div>
+    </div>
+  )
+}
