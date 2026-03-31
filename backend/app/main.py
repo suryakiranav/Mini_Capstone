@@ -39,7 +39,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-
+    
     app.add_middleware(BaseHTTPMiddleware, dispatch=rate_limit_middleware)
     app.add_middleware(BaseHTTPMiddleware, dispatch=logging_middleware)
     register_exception_handlers(app)
